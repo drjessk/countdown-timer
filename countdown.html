@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Countdown</title>
+<style>
+  :root {
+    --accent: #0B7CBD;
+    --text: #0C3870;
+    --bg: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+  }
+  .wrap {
+    padding: 16px 20px;
+    text-align: center;
+  }
+  .label {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 10px;
+    letter-spacing: 0.2px;
+  }
+  .timer {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .segment {
+    background: var(--accent);
+    color: #fff;
+    border-radius: 8px;
+    padding: 8px 12px;
+    min-width: 56px;
+  }
+  .segment .num {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .segment .unit {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    opacity: 0.9;
+    margin-top: 2px;
+  }
+  .done {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+    padding: 10px 0;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="label" id="label"></div>
+    <div class="timer" id="timer"></div>
+  </div>
+
+<script>
+  // ---- Read URL parameters ----
+  // ?target=2026-09-15T23:59:00   (required — ISO date/time, interpreted in the
+  //                                 viewer's local time unless a timezone offset is included)
+  // &label=Assignment 1 Due       (optional — text shown above the timer)
+  // &color=%230B7CBD              (optional — hex color, URL-encode the #)
+  // &donemsg=Time%27s%20up!       (optional — message shown after target passes)
+
+  const params = new URLSearchParams(window.location.search);
+  const targetParam = params.get('target');
+  const labelParam = params.get('label') || '';
+  const colorParam = params.get('color');
+  const doneMsg = params.get('donemsg') || "Time's up!";
+
+  if (colorParam) {
+    document.documentElement.style.setProperty('--accent', colorParam);
+  }
+
+  document.getElementById('label').textContent = labelParam;
+
+  const timerEl = document.getElementById('timer');
+
+  if (!targetParam) {
+    timerEl.innerHTML = '<div class="done">No target date set.</div>';
+  } else {
+    const targetDate = new Date(targetParam);
+
+    if (isNaN(targetDate.getTime())) {
+      timerEl.innerHTML = '<div class="done">Invalid date format.</div>';
+    } else {
+      function render() {
+        const now = new Date();
+        const diff = targetDate - now;
+
+        if (diff <= 0) {
+          timerEl.innerHTML = '<div class="done">' + doneMsg + '</div>';
+          clearInterval(intervalId);
+          return;
+        }
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const minutes = Math.floor((diff / (1000 * 60)) % 60);
+        const seconds = Math.floor((diff / 1000) % 60);
+
+        const segments = [
+          { num: days, unit: 'days' },
+          { num: hours, unit: 'hrs' },
+          { num: minutes, unit: 'min' },
+          { num: seconds, unit: 'sec' }
+        ];
+
+        timerEl.innerHTML = segments.map(s =>
+          '<div class="segment"><div class="num">' + s.num + '</div><div class="unit">' + s.unit + '</div></div>'
+        ).join('');
+      }
+
+      render();
+      const intervalId = setInterval(render, 1000);
+    }
+  }
+</script>
+</body>
+</html>
